@@ -17,42 +17,43 @@ export default function App() {
   const chapterRefs = useRef([]);
 
   const handleAuth = async () => {
-  try {
-  if (authMode === 'register') {
-    const response = await api.post('/register', { name, email, password });
-    setUser(response.data.user);
-    alert("Compte créé avec succès !");
-  } else {
-    const response = await api.post('/login', { email, password });
-    setUser(response.data.user);
-  }
-  
-  setPage('dashboard'); 
+    try {
+      if (authMode === 'register') {
+        // Inscription : on envoie name, email, password
+        const response = await axios.post('https://eduflex-backend-5zrw.onrender.com/api/register', { name, email, password });
+        setUser(response.data.user);
+        alert("Compte créé avec succès !");
+      } else {
+        // Connexion : on envoie seulement email et password
+        const response = await axios.post('https://eduflex-backend-5zrw.onrender.com/api/login', { email, password });
+        setUser(response.data.user);
+        alert("Connexion réussie !");
+      }
 
-} catch (error) { // <-- Vérifiez qu'il y a bien le "}" juste au-dessus
-  if (error.response && error.response.status === 422) {
-    alert(Object.values(error.response.data.errors).flat()[0]);
-  } else {
-    alert("Erreur de connexion au serveur");
-  }
-}
+      // Si ça réussit, on va sur le dashboard
+      setPage('dashboard');
 
-    // --- ICI : ON EFFACE LE FORMULAIRE ---
-    setName("");
-    setEmail("");
-    setPassword("");
-    // -------------------------------------
+      // On vide le formulaire
+      setName("");
+      setEmail("");
+      setPassword("");
 
-    setPage('dashboard');
-
-  } catch (error) {
-    if (error.response && error.response.status === 422) {
-      alert(Object.values(error.response.data.errors).flat()[0]);
-    } else {
-      alert("Erreur de connexion au serveur.");
+    } catch (error) {
+      console.error("Erreur détaillée :", error);
+      
+      // Gestion propre des messages d'erreur du backend
+      if (error.response && error.response.status === 422) {
+        // Erreur de validation (ex: email déjà pris)
+        alert(Object.values(error.response.data.errors).flat()[0]);
+      } else if (error.response && error.response.status === 401) {
+        // Erreur d'identifiants
+        alert("Email ou mot de passe incorrect.");
+      } else {
+        // Erreur générale (serveur éteint, etc.)
+        alert("Erreur de connexion au serveur.");
+      }
     }
-  }
-};
+  }; // Fin de handleAuth
 
   const listeCours = [
     { id: 1, t: 'Développement Web Fullstack', img: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=400', intro: "Maîtrisez HTML, CSS, JavaScript et les frameworks modernes.", chapitres: ["Introduction au Web", "Structure HTML5", "Stylisation CSS3", "Logique JavaScript", "Base de données SQL"] },
