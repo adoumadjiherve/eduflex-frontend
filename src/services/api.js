@@ -5,10 +5,9 @@ const API_URL = 'https://eduflex-backend-5zrw.onrender.com/api';
 
 const api = axios.create({
   baseURL: API_URL,
-  headers: {
-    'Content-Type': 'application/json'
-  }
+  headers: { 'Content-Type': 'application/json' }
 });
+
 
 // --- Fonctions d'exportation ---
 
