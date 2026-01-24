@@ -19,14 +19,22 @@ export default function App() {
   const handleAuth = async () => {
   try {
     if (authMode === 'register') {
-      const response = await axios.post('http://127.0.0.1:8000/api/register', { name, email, password });
+      // On utilise UNIQUEMENT l'URL propre avec axios
+      const response = await axios.post('https://eduflex-backend-5zrw.onrender.com/api/register', { name, email, password });
       setUser(response.data.user);
       alert("Compte créé avec succès !");
     } else {
-      // Logique de login
-      const response = await axios.post('http://127.0.0.1:8000/api/login', { email, password });
+      // Logique de login (assurez-vous d'avoir une route /login dans api.php)
+      const response = await axios.post('https://eduflex-backend-5zrw.onrender.com/api/login', { email, password });
       setUser(response.data.user);
+      alert("Connexion réussie !");
     }
+} catch (error) {
+    console.error("Erreur détaillée :", error);
+    // On affiche l'erreur exacte venant du serveur si elle existe
+    const message = error.response?.data?.message || "Erreur de connexion au serveur";
+    alert(message);
+}
 
     // --- ICI : ON EFFACE LE FORMULAIRE ---
     setName("");

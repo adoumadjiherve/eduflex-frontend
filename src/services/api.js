@@ -1,26 +1,33 @@
-﻿const API_URL = process.env.REACT_APP_API_URL;
+﻿import axios from 'axios';
+
+// On définit l'URL de base directement ou via une variable d'environnement
+const API_URL = 'https://eduflex-backend-5zrw.onrender.com/api';
+
+const api = axios.create({
+  baseURL: API_URL,
+  headers: {
+    'Content-Type': 'application/json'
+  }
+});
+
+// --- Fonctions d'exportation ---
 
 export const login = async (data) => {
-  const res = await fetch(${API_URL}/login, {
-    method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body:JSON.stringify(data)
-  });
-  return res.json();
+  // On utilise l'instance 'api' créée plus haut
+  const res = await api.post('/login', data);
+  return res.data;
 };
 
 export const register = async (data) => {
-  const res = await fetch(${API_URL}/register, {
-    method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body:JSON.stringify(data)
-  });
-  return res.json();
+  const res = await api.post('/register', data);
+  return res.data;
 };
 
 export const getCourses = async (token) => {
-  const res = await fetch(${API_URL}/courses, {
-    headers:{Authorization:Bearer }
+  const res = await api.get('/courses', {
+    headers: { Authorization: `Bearer ${token}` }
   });
-  return res.json();
+  return res.data;
 };
+
+export default api;
