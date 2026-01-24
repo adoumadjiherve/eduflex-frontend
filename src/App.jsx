@@ -17,7 +17,6 @@ export default function App() {
   const chapterRefs = useRef([]);
 
   const handleAuth = async () => {
-    const handleAuth = async () => {
     try {
       if (authMode === 'register') {
         // Inscription : on envoie name, email, password
@@ -31,8 +30,10 @@ export default function App() {
         alert("Connexion réussie !");
       }
 
-      // Si ça réussit, on va sur le dashboard et on vide le formulaire
+      // Si ça réussit, on va sur le dashboard
       setPage('dashboard');
+
+      // On vide le formulaire
       setName("");
       setEmail("");
       setPassword("");
@@ -48,7 +49,7 @@ export default function App() {
         alert("Erreur de connexion au serveur.");
       }
     }
-  }; // Fin propre de handleAuth
+  }; // Fin de handleAuth
 
   const listeCours = [
     { id: 1, t: 'Développement Web Fullstack', img: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=400', intro: "Maîtrisez HTML, CSS, JavaScript et les frameworks modernes.", chapitres: ["Introduction au Web", "Structure HTML5", "Stylisation CSS3", "Logique JavaScript", "Base de données SQL"] },
@@ -60,14 +61,12 @@ export default function App() {
 
   const coursFiltres = listeCours.filter(c => c.t.toLowerCase().includes(searchTerm.toLowerCase()));
 
-  // Fonction pour défiler vers un chapitre précis
   const scrollToChapter = (index) => {
     chapterRefs.current[index]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   return (
     <div style={styles.appContainer}>
-      {/* NAVBAR */}
       <nav style={styles.navbar}>
         <div style={styles.logo} onClick={() => setPage('accueil')}>EDUFLEX</div>
         <div style={styles.navLinks}>
@@ -85,8 +84,6 @@ export default function App() {
       </nav>
 
       <main style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-        
-        {/* ACCUEIL ORIGINAL */}
         {page === 'accueil' && (
           <section style={styles.hero}>
             <div style={styles.heroOverlay}>
@@ -97,7 +94,6 @@ export default function App() {
           </section>
         )}
 
-        {/* CONNEXION / INSCRIPTION COMPLÈTE */}
         {page === 'auth' && (
           <section style={styles.sectionCenter}>
             <div style={styles.cardForm}>
@@ -120,7 +116,6 @@ export default function App() {
           </section>
         )}
 
-        {/* DASHBOARD AVEC RECHERCHE */}
         {page === 'dashboard' && (
           <section style={styles.contentSectionScroll}>
             <div style={styles.searchBarRow}>
@@ -138,7 +133,6 @@ export default function App() {
           </section>
         )}
 
-        {/* INTERFACE COURS : SOMMAIRE CLIQUABLE */}
         {page === 'cours' && selectedCourse && (
           <section style={styles.contentSection}>
             <button onClick={() => setPage('dashboard')} style={styles.backBtn}>← Retour au catalogue</button>
@@ -147,14 +141,11 @@ export default function App() {
                 <h1 style={{color: '#2c3e50'}}>{selectedCourse.t}</h1>
                 <p style={styles.introText}>{selectedCourse.intro}</p>
                 <hr style={{margin: '30px 0', border: '0.5px solid #eee'}} />
-                
                 {selectedCourse.chapitres.map((chap, index) => (
                   <div key={index} ref={el => chapterRefs.current[index] = el} style={{marginBottom: '50px', paddingTop: '10px'}}>
                     <h3 style={{color: '#3498db', fontSize: '1.5rem'}}>Chapitre {index + 1} : {chap}</h3>
                     <p style={styles.pText}>
                       Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. 
-                      Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. 
-                      Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
                     </p>
                   </div>
                 ))}
