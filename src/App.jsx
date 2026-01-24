@@ -17,6 +17,7 @@ export default function App() {
   const chapterRefs = useRef([]);
 
   const handleAuth = async () => {
+    const handleAuth = async () => {
     try {
       if (authMode === 'register') {
         // Inscription : on envoie name, email, password
@@ -30,10 +31,8 @@ export default function App() {
         alert("Connexion réussie !");
       }
 
-      // Si ça réussit, on va sur le dashboard
+      // Si ça réussit, on va sur le dashboard et on vide le formulaire
       setPage('dashboard');
-
-      // On vide le formulaire
       setName("");
       setEmail("");
       setPassword("");
@@ -41,19 +40,15 @@ export default function App() {
     } catch (error) {
       console.error("Erreur détaillée :", error);
       
-      // Gestion propre des messages d'erreur du backend
       if (error.response && error.response.status === 422) {
-        // Erreur de validation (ex: email déjà pris)
         alert(Object.values(error.response.data.errors).flat()[0]);
       } else if (error.response && error.response.status === 401) {
-        // Erreur d'identifiants
         alert("Email ou mot de passe incorrect.");
       } else {
-        // Erreur générale (serveur éteint, etc.)
         alert("Erreur de connexion au serveur.");
       }
     }
-  }; // Fin de handleAuth
+  }; // Fin propre de handleAuth
 
   const listeCours = [
     { id: 1, t: 'Développement Web Fullstack', img: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=400', intro: "Maîtrisez HTML, CSS, JavaScript et les frameworks modernes.", chapitres: ["Introduction au Web", "Structure HTML5", "Stylisation CSS3", "Logique JavaScript", "Base de données SQL"] },
