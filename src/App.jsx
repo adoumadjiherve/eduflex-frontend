@@ -8,32 +8,41 @@ export default function App() {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCourse, setSelectedCourse] = useState(null);
 
-  // ÉTATS POUR LES INPUTS (BACKEND)
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
-  // Référence pour le défilement fluide
   const chapterRefs = useRef([]);
+
+  // CONFIGURATION AXIOS UNIFIÉE
+  const apiConfig = {
+    headers: {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json'
+    }
+  };
 
   const handleAuth = async () => {
     try {
       if (authMode === 'register') {
-        // Inscription : on envoie name, email, password
-        const response = await axios.post('https://eduflex-backend-5zrw.onrender.com/api/register', { name, email, password });
+        const response = await axios.post(
+          'https://eduflex-backend-5zrw.onrender.com/api/register', 
+          { name, email, password },
+          apiConfig
+        );
         setUser(response.data.user);
         alert("Compte créé avec succès !");
       } else {
-        // Connexion : on envoie seulement email et password
-        const response = await axios.post('https://eduflex-backend-5zrw.onrender.com/api/login', { email, password });
+        const response = await axios.post(
+          'https://eduflex-backend-5zrw.onrender.com/api/login', 
+          { email, password },
+          apiConfig
+        );
         setUser(response.data.user);
         alert("Connexion réussie !");
       }
 
-      // Si ça réussit, on va sur le dashboard
       setPage('dashboard');
-
-      // On vide le formulaire
       setName("");
       setEmail("");
       setPassword("");
@@ -46,10 +55,10 @@ export default function App() {
       } else if (error.response && error.response.status === 401) {
         alert("Email ou mot de passe incorrect.");
       } else {
-        alert("Erreur de connexion au serveur.");
+        alert("Erreur de connexion au serveur. Vérifiez votre console.");
       }
     }
-  }; // Fin de handleAuth
+  };
 
   const listeCours = [
     { id: 1, t: 'Développement Web Fullstack', img: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=400', intro: "Maîtrisez HTML, CSS, JavaScript et les frameworks modernes.", chapitres: ["Introduction au Web", "Structure HTML5", "Stylisation CSS3", "Logique JavaScript", "Base de données SQL"] },
@@ -170,7 +179,6 @@ export default function App() {
   );
 }
 
-// STYLES
 const styles = {
   appContainer: { height: '100vh', display: 'flex', flexDirection: 'column', width: '100vw', fontFamily: 'Arial', overflow: 'hidden' },
   navbar: { display: 'flex', justifyContent: 'space-between', padding: '15px 5%', backgroundColor: '#1a252f', color: 'white', alignItems: 'center', zIndex: 10 },
