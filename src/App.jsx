@@ -32,21 +32,23 @@ export default function App() {
         apiConfig
       );
 
-      // Diagnostic : affiche la réponse réelle du backend dans ta console (F12)
       console.log("RÉPONSE DU SERVEUR :", response.data);
 
-      // Extraction intelligente de l'utilisateur (gère plusieurs formats de réponse API)
-      const userData = response.data.user || response.data.data?.user || (response.data.email ? response.data : null);
+      // Extraction de l'utilisateur (gère plusieurs structures de réponse JSON)
+      const userData = response.data.user || response.data.data || response.data;
       
-      if (userData) {
-        setUser(userData);
+      if (userData && (userData.id || userData.email)) {
+        // Sécurité : on garantit qu'il y a un 'name' pour l'affichage
+        const finalUser = {
+          ...userData,
+          name: userData.name || userData.username || email.split('@')[0] || "Étudiant"
+        };
+        
+        setUser(finalUser);
         alert(authMode === 'register' ? "Compte créé avec succès !" : "Connexion réussie !");
         setPage('dashboard');
       } else {
-        alert("Connexion OK, mais impossible de récupérer vos infos profil.");
-        // On connecte quand même par sécurité
-        setUser({ name: name || "Étudiant" });
-        setPage('dashboard');
+        alert("Erreur : Format de réponse serveur invalide.");
       }
 
       setName("");
@@ -54,12 +56,9 @@ export default function App() {
       setPassword("");
 
     } catch (error) {
-      console.error("Erreur détaillée :", error);
-      if (error.response && error.response.status === 422) {
-        alert(Object.values(error.response.data.errors).flat()[0]);
-      } else {
-        alert("Erreur de connexion. Vérifiez vos identifiants.");
-      }
+      console.error("Erreur de connexion :", error);
+      const msg = error.response?.data?.message || "Identifiants incorrects ou erreur serveur.";
+      alert(msg);
     }
   };
 
@@ -86,7 +85,7 @@ export default function App() {
           <span style={styles.link} onClick={() => setPage('dashboard')}>Cours</span>
           {user ? (
             <div style={{display:'flex', alignItems:'center', gap:'15px'}}>
-              <span style={styles.userBadge}>Slt, {user.name || "Étudiant"}</span>
+              <span style={styles.userBadge}>Slt, {user.name}</span>
               <button style={styles.logoutBtn} onClick={() => {setUser(null); setPage('accueil');}}>Déconnexion</button>
             </div>
           ) : (
@@ -156,23 +155,19 @@ export default function App() {
                 {selectedCourse.chapitres.map((chap, index) => (
                   <div key={index} ref={el => chapterRefs.current[index] = el} style={{marginBottom: '50px', paddingTop: '10px'}}>
                     <h3 style={{color: '#3498db', fontSize: '1.5rem'}}>Chapitre {index + 1} : {chap}</h3>
-                    <p style={styles.pText}>
-                      Contenu pédagogique détaillé pour le module {chap}. Apprenez les bases et progressez vers la maîtrise.
-                    </p>
+                    <p style={styles.pText}>Contenu détaillé pour le chapitre sur {chap}.</p>
                   </div>
                 ))}
               </div>
 
               <div style={styles.courseSidebar}>
-                {/* BLOC BIENVENUE */}
                 {user && (
                   <div style={styles.welcomeBox}>
                     <p style={{margin: 0, fontSize: '0.8rem', color: '#7f8c8d'}}>Session active :</p>
-                    <h4 style={{margin: '5px 0 0 0', color: '#2c3e50'}}>👋 Bienvenue, {user.name || "Étudiant"}</h4>
+                    <h4 style={{margin: '5px 0 0 0', color: '#2c3e50'}}>👋 Bienvenue, {user.name}</h4>
                   </div>
                 )}
-                
-                <h3 style={{marginBottom: '15px', marginTop: user ? '20px' : '0'}}>Sommaire du cours</h3>
+                <h3 style={{marginBottom: '15px', marginTop: user ? '20px' : '0'}}>Sommaire</h3>
                 <ul style={styles.courseList}>
                   {selectedCourse.chapitres.map((chap, index) => (
                     <li key={index} style={styles.courseItemLink} onClick={() => scrollToChapter(index)}>
