@@ -160,7 +160,7 @@ export default function App() {
               </div>
 
               <div style={styles.courseSidebar}>
-                {/* BLOC BIENVENUE AJOUTÉ ICI */}
+                {/* --- BLOC BIENVENUE AMÉLIORÉ --- */}
                 {user && (
                   <div style={styles.welcomeBox}>
                     <p style={{margin: 0, fontSize: '0.8rem', color: '#7f8c8d'}}>Étudiant :</p>
@@ -210,13 +210,14 @@ const styles = {
   scrollableContent: { flex: 3, overflowY: 'auto', paddingRight: '20px' },
   courseSidebar: { flex: 1, backgroundColor: '#f9f9f9', padding: '20px', borderRadius: '10px', height: 'fit-content' },
   courseItemLink: { padding: '12px', borderBottom: '1px solid #eee', cursor: 'pointer', color: '#3498db', fontSize: '0.9rem' },
-  courseList: { listStyle: 'none', padding: 0 }, // AJOUTÉ
-  welcomeBox: { // AJOUTÉ
+  courseList: { listStyle: 'none', padding: 0 },
+  welcomeBox: { 
     backgroundColor: 'white', 
     padding: '15px', 
     borderRadius: '8px', 
     borderLeft: '4px solid #2ecc71', 
-    boxShadow: '0 2px 4px rgba(0,0,0,0.05)' 
+    boxShadow: '0 2px 4px rgba(0,0,0,0.05)',
+    marginBottom: '10px'
   },
   pText: { lineHeight: '1.8', color: '#444', fontSize: '1.1rem' },
   sectionCenter: { flex: 1, display: 'flex', justifyContent: 'center', alignItems: 'center', backgroundColor: '#f4f7f6' },
