@@ -3,7 +3,7 @@ import axios from 'axios';
 
 export default function App() {
   const [page, setPage] = useState('accueil');
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(null); // Initialisé à null, puis chargé via useEffect
   const [authMode, setAuthMode] = useState('login');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCourse, setSelectedCourse] = useState(null);
@@ -13,6 +13,14 @@ export default function App() {
   const [password, setPassword] = useState('');
 
   const chapterRefs = useRef([]);
+
+  // RÉCUPÉRATION AUTOMATIQUE AU CHARGEMENT
+  useEffect(() => {
+    const savedUser = localStorage.getItem('eduflex_user');
+    if (savedUser) {
+      setUser(JSON.parse(savedUser));
+    }
+  }, []);
 
   const apiConfig = {
     headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }
@@ -27,18 +35,17 @@ export default function App() {
         apiConfig
       );
 
-      console.log("SERVEUR DATA:", response.data);
-
-      // On récupère l'utilisateur peu importe la structure du JSON
       const foundUser = response.data.user || response.data.data || response.data;
       
-      // CRUCIAL : Si le nom est vide dans le JSON, on utilise celui du formulaire ou de l'email
       const finalUser = {
         ...foundUser,
         name: foundUser.name || name || email.split('@')[0] || "Étudiant"
       };
 
+      // SAUVEGARDE DOUBLE (State + LocalStorage)
       setUser(finalUser);
+      localStorage.setItem('eduflex_user', JSON.stringify(finalUser));
+      
       setPage('dashboard');
       alert("Succès !");
       
@@ -46,6 +53,12 @@ export default function App() {
       console.error("ERREUR:", error);
       alert("Vérifiez vos identifiants ou la connexion au serveur.");
     }
+  };
+
+  const handleLogout = () => {
+    setUser(null);
+    localStorage.removeItem('eduflex_user');
+    setPage('accueil');
   };
 
   const listeCours = [
@@ -70,7 +83,7 @@ export default function App() {
           {user ? (
             <div style={{display:'flex', alignItems:'center', gap:'15px'}}>
               <span style={styles.userBadge}>Slt, {user.name}</span>
-              <button style={styles.logoutBtn} onClick={() => setUser(null)}>Déconnexion</button>
+              <button style={styles.logoutBtn} onClick={handleLogout}>Déconnexion</button>
             </div>
           ) : (
             <button style={styles.loginBtn} onClick={() => setPage('auth')}>Connexion</button>
@@ -132,7 +145,6 @@ export default function App() {
               </div>
 
               <div style={styles.courseSidebar}>
-                {/* --- BLOC BIENVENUE FORCE --- */}
                 <div style={styles.welcomeBox}>
                     <p style={{margin:0, fontSize:'0.7rem'}}>Connecté en tant que :</p>
                     <h4 style={{margin:0}}>👋 {user?.name || "Étudiant"}</h4>
@@ -160,7 +172,7 @@ const styles = {
   navLinks: { display: 'flex', gap: '20px', alignItems: 'center' },
   link: { cursor: 'pointer' },
   loginBtn: { padding: '8px 15px', backgroundColor: '#3498db', border: 'none', color: 'white', borderRadius: '5px', cursor: 'pointer' },
-  logoutBtn: { padding: '5px 10px', backgroundColor: '#e74c3c', border: 'none', color: 'white', borderRadius: '5px' },
+  logoutBtn: { padding: '5px 10px', backgroundColor: '#e74c3c', border: 'none', color: 'white', borderRadius: '5px', cursor: 'pointer' },
   userBadge: { fontSize: '0.9rem' },
   hero: { flex: 1, backgroundColor:'#2c3e50', display: 'flex', alignItems: 'center', justifyContent: 'center', color:'white' },
   heroOverlay: { textAlign: 'center' },
