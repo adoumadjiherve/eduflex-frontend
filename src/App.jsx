@@ -14,7 +14,6 @@ export default function App() {
 
   const chapterRefs = useRef([]);
 
-  // CONFIGURATION AXIOS UNIFIÉE
   const apiConfig = {
     headers: {
       'Content-Type': 'application/json',
@@ -161,7 +160,15 @@ export default function App() {
               </div>
 
               <div style={styles.courseSidebar}>
-                <h3 style={{marginBottom: '15px'}}>Sommaire cliquable</h3>
+                {/* BLOC BIENVENUE AJOUTÉ ICI */}
+                {user && (
+                  <div style={styles.welcomeBox}>
+                    <p style={{margin: 0, fontSize: '0.8rem', color: '#7f8c8d'}}>Étudiant :</p>
+                    <h4 style={{margin: '5px 0 0 0', color: '#2c3e50'}}>👋 Bienvenue, {user.name}</h4>
+                  </div>
+                )}
+                
+                <h3 style={{marginBottom: '15px', marginTop: user ? '20px' : '0'}}>Sommaire cliquable</h3>
                 <ul style={styles.courseList}>
                   {selectedCourse.chapitres.map((chap, index) => (
                     <li key={index} style={styles.courseItemLink} onClick={() => scrollToChapter(index)}>
@@ -203,6 +210,14 @@ const styles = {
   scrollableContent: { flex: 3, overflowY: 'auto', paddingRight: '20px' },
   courseSidebar: { flex: 1, backgroundColor: '#f9f9f9', padding: '20px', borderRadius: '10px', height: 'fit-content' },
   courseItemLink: { padding: '12px', borderBottom: '1px solid #eee', cursor: 'pointer', color: '#3498db', fontSize: '0.9rem' },
+  courseList: { listStyle: 'none', padding: 0 }, // AJOUTÉ
+  welcomeBox: { // AJOUTÉ
+    backgroundColor: 'white', 
+    padding: '15px', 
+    borderRadius: '8px', 
+    borderLeft: '4px solid #2ecc71', 
+    boxShadow: '0 2px 4px rgba(0,0,0,0.05)' 
+  },
   pText: { lineHeight: '1.8', color: '#444', fontSize: '1.1rem' },
   sectionCenter: { flex: 1, display: 'flex', justifyContent: 'center', alignItems: 'center', backgroundColor: '#f4f7f6' },
   cardForm: { backgroundColor: 'white', padding: '40px', borderRadius: '10px', width: '350px', textAlign: 'center', boxShadow: '0 10px 25px rgba(0,0,0,0.1)' },
