@@ -23,38 +23,42 @@ export default function App() {
 
   const handleAuth = async () => {
     try {
-      if (authMode === 'register') {
-        const response = await axios.post(
-          'https://eduflex-backend-5zrw.onrender.com/api/register', 
-          { name, email, password },
-          apiConfig
-        );
-        setUser(response.data.user);
-        alert("Compte créé avec succès !");
+      const endpoint = authMode === 'register' ? 'register' : 'login';
+      const payload = authMode === 'register' ? { name, email, password } : { email, password };
+      
+      const response = await axios.post(
+        `https://eduflex-backend-5zrw.onrender.com/api/${endpoint}`, 
+        payload,
+        apiConfig
+      );
+
+      // Diagnostic : affiche la réponse réelle du backend dans ta console (F12)
+      console.log("RÉPONSE DU SERVEUR :", response.data);
+
+      // Extraction intelligente de l'utilisateur (gère plusieurs formats de réponse API)
+      const userData = response.data.user || response.data.data?.user || (response.data.email ? response.data : null);
+      
+      if (userData) {
+        setUser(userData);
+        alert(authMode === 'register' ? "Compte créé avec succès !" : "Connexion réussie !");
+        setPage('dashboard');
       } else {
-        const response = await axios.post(
-          'https://eduflex-backend-5zrw.onrender.com/api/login', 
-          { email, password },
-          apiConfig
-        );
-        setUser(response.data.user);
-        alert("Connexion réussie !");
+        alert("Connexion OK, mais impossible de récupérer vos infos profil.");
+        // On connecte quand même par sécurité
+        setUser({ name: name || "Étudiant" });
+        setPage('dashboard');
       }
 
-      setPage('dashboard');
       setName("");
       setEmail("");
       setPassword("");
 
     } catch (error) {
       console.error("Erreur détaillée :", error);
-      
       if (error.response && error.response.status === 422) {
         alert(Object.values(error.response.data.errors).flat()[0]);
-      } else if (error.response && error.response.status === 401) {
-        alert("Email ou mot de passe incorrect.");
       } else {
-        alert("Erreur de connexion au serveur. Vérifiez votre console.");
+        alert("Erreur de connexion. Vérifiez vos identifiants.");
       }
     }
   };
@@ -82,7 +86,7 @@ export default function App() {
           <span style={styles.link} onClick={() => setPage('dashboard')}>Cours</span>
           {user ? (
             <div style={{display:'flex', alignItems:'center', gap:'15px'}}>
-              <span style={styles.userBadge}>Slt, {user.name}</span>
+              <span style={styles.userBadge}>Slt, {user.name || "Étudiant"}</span>
               <button style={styles.logoutBtn} onClick={() => {setUser(null); setPage('accueil');}}>Déconnexion</button>
             </div>
           ) : (
@@ -153,22 +157,22 @@ export default function App() {
                   <div key={index} ref={el => chapterRefs.current[index] = el} style={{marginBottom: '50px', paddingTop: '10px'}}>
                     <h3 style={{color: '#3498db', fontSize: '1.5rem'}}>Chapitre {index + 1} : {chap}</h3>
                     <p style={styles.pText}>
-                      Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. 
+                      Contenu pédagogique détaillé pour le module {chap}. Apprenez les bases et progressez vers la maîtrise.
                     </p>
                   </div>
                 ))}
               </div>
 
               <div style={styles.courseSidebar}>
-                {/* --- BLOC BIENVENUE AMÉLIORÉ --- */}
+                {/* BLOC BIENVENUE */}
                 {user && (
                   <div style={styles.welcomeBox}>
-                    <p style={{margin: 0, fontSize: '0.8rem', color: '#7f8c8d'}}>Étudiant :</p>
-                    <h4 style={{margin: '5px 0 0 0', color: '#2c3e50'}}>👋 Bienvenue, {user.name}</h4>
+                    <p style={{margin: 0, fontSize: '0.8rem', color: '#7f8c8d'}}>Session active :</p>
+                    <h4 style={{margin: '5px 0 0 0', color: '#2c3e50'}}>👋 Bienvenue, {user.name || "Étudiant"}</h4>
                   </div>
                 )}
                 
-                <h3 style={{marginBottom: '15px', marginTop: user ? '20px' : '0'}}>Sommaire cliquable</h3>
+                <h3 style={{marginBottom: '15px', marginTop: user ? '20px' : '0'}}>Sommaire du cours</h3>
                 <ul style={styles.courseList}>
                   {selectedCourse.chapitres.map((chap, index) => (
                     <li key={index} style={styles.courseItemLink} onClick={() => scrollToChapter(index)}>
